@@ -1,0 +1,122 @@
+﻿1. Retrieve all products along with their total sales revenue from completed orders.
+   SELECT P.PRODUCT_NAME,SUM(S.QUANTITY*S.PRICE_PER_UNIT)AS TOTAL_SALES_REVENUE
+   FROM PRODUCTS P INNER JOIN SALES S
+   ON P.PRODUCT_ID = S.PRODUCT_ID
+   WHERE S.ORDER_STATUS='Completed'
+   GROUP BY P.PRODUCT_NAME
+   ORDER BY  TOTAL_SALES_REVENUE DESC;
+   
+
+2. List all customers and the products they have purchased, showing only those who have ordered more than two products.
+    SELECT C.CUSTOMER_NAME,P.PRODUCT_NAME
+    FROM CUSTOMERS C INNER JOIN SALES S
+    ON C.CUSTOMER_ID=S.CUSTOMER_ID
+    JOIN PRODUCTS P
+    ON P.PRODUCT_ID=S.PRODUCT_ID
+    GROUP BY C.CUSTOMER_NAME,P.PRODUCT_NAME
+    HAVING COUNT(S.CUSTOMER_ID)>2;
+
+    
+3. Find the total amount spent by customers in 'Gujarat' who have ordered products priced greater than 10,000.
+    SELECT SUM(S.QUANTITY*PRICE_PER_UNIT) AS TOTAL_AMOUNT_SPENT
+    FROM SALES S INNER JOIN PRODUCTS P
+    ON S.PRODUCT_ID=P.PRODUCT_ID
+    JOIN CUSTOMERS C
+    ON C.CUSTOMER_ID=S.CUSTOMER_ID
+    WHERE C.STATE='Gujarat' AND P.PRICE>10,000 AND S.ORDER_STATUS='Completed';
+
+    
+4. Retrieve the list of all orders that have not yet been shipped.
+   SELECT S.ORDER_ID
+   FROM SALES S LEFT JOIN SHIPPINGS SH
+   ON S.ORDER_ID=SH.ORDER_ID
+   WHERE SH.ORDER_ID IS NULL;
+
+      
+5. Find the average order value per customer for orders with a quantity of more than 5..................................
+   SELECT AVG(ORDER_COUNT),CUSTOMER_ID
+   FROM ( SELECT COUNT(ORDER_ID) AS ORDER_COUNT
+          FROM SALES )
+   GROUP BY CUSTOMER_ID
+   HAVING QUANTITY>5;
+                                          
+
+   
+6. Get the top 5 customers by total spending on 'Accessories'.
+   SELECT S.CUSTOMER_ID,(S.QUANTITY*S.PRICE_PER_UNIT),p.category
+   FROM PRODUCTS P INNER JOIN SALES S
+   ON P.PRODUCT_ID=S.PRODUCT_ID
+   WHERE P.CATEGORY='Accessories'
+   ORDER BY (S.QUANTITY*S.PRICE_PER_UNIT) DESC
+   limit 5;   
+
+
+   
+7. Retrieve a list of customers who have not made any payment for their orders.
+   SELECT S.CUSTOMER_ID
+   FROM SALES S JOIN PAYMENTS P
+   ON S.ORDER_ID=P.ORDER_ID
+   WHERE P.PAYMENT_STATUS='Payment Failed';
+
+
+8. Find the most popular product based on total quantity sold in 2023.
+   SELECT PRODUCT_ID,COUNT(QUANTITY)
+   FROM SALES
+   WHERE EXTRACT(YEAR FROM ORDER_DATE)=2023  
+   GROUP BY PRODUCT_ID
+   HAVING COUNT(QUANTITY)IN(SELECT MAX(QUANTITY)
+                            FROM SALES);
+
+
+9. List all orders that were cancelled and the reason for cancellation (if available).
+   SELECT ORDER_ID
+   FROM SALES
+   WHERE ORDER_STATUS='Cancelled';
+
+
+10. Retrieve the total quantity of products sold by category in 2023.
+    SELECT SUM(QUANTITY),P.CATEGORY
+    FROM SALES S JOIN PRODUCTS P
+    ON S.PRODUCT_ID=P.PRODUCT_ID
+    WHERE EXTRACT(YEAR FROM S.ORDER_DATE)=2023
+    GROUP BY P.CATEGORY;
+
+
+11. Get the count of returned orders by shipping provider in 2023.
+    SELECT COUNT(S.ORDER_ID) AS COUNT_OF_RETURNS,SH.SHIPPING_PROVIDERS
+    FROM SALES S JOIN SHIPPINGS SH
+    ON S.ORDER_ID=SH.ORDER_ID
+    WHERE EXTRACT(YEAR FROM S.ORDER_DATE)=2023 AND S.ORDER_STATUS='Returned'
+    GROUP BY SH.SHIPPING_PROVIDERS;
+
+
+12. Show the total revenue generated per month for the year 2023.
+     SELECT SUM(QUANTITY*PRICE_PER_UNIT) AS TOTAL_REV, EXTRACT(MONTH FROM ORDER_DATE) AS MONTH
+     FROM SALES
+     WHERE EXTRACT(YEAR FROM ORDER_DATE)=2023
+     GROUP BY EXTRACT(MONTH FROM ORDER_DATE);
+
+
+13. Find the customers who have made the most purchases in a single month.
+       
+
+
+
+
+14. Retrieve the number of orders made per product category in 2023 and order by total quantity sold.
+    SELECT COUNT(ORDER_ID),P.CATEGORY
+    FROM SALES S JOIN PRODUCTS P
+    ON S.PRODUCT_ID=P.PRODUCT_ID
+    WHERE EXTRACT(YEAR FROM S.ORDER_DATE)=2023
+    GROUP BY P.CATEGORY
+    ORDER BY SUM(QUANTITY) DESC;
+
+
+15. List the products that have never been ordered (use LEFT JOIN between products and sales).
+    SELECT P.PRODUCT_ID,P.PRODUCT_NAME
+    FROM PRODUCTS P LEFT JOIN SALES S
+    ON P.PRODUCT_ID=S.PRODUCT_ID
+    WHERE S.ORDER_ID IS NULL;
+
+
+
